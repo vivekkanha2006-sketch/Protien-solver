@@ -27,7 +27,6 @@ app.add_middleware(
 )
 
 
-
 @app.get("/")
 def root():
     return {
@@ -54,8 +53,11 @@ async def analyze_protein(file: UploadFile = File(...)):
             suffix=".pdb"
         ) as temp:
 
-           clean_contents = contents.decode("ascii", errors="ignore").encode("ascii")
-        temp.write(clean_contents)
+            clean_contents = contents.decode(
+                "ascii", errors="ignore"
+            ).encode("ascii")
+
+            temp.write(clean_contents)
             temp_path = temp.name
 
         # Read PDB structure
