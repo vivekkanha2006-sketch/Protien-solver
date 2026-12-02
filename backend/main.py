@@ -1,31 +1,31 @@
 from fastapi import FastAPI, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
+import os
+import tempfile
+import math
 
-app = FastAPI()
+from Bio.PDB import PDBParser
+from Bio.SeqUtils import seq1
 
-# ADD THIS BLOCK:
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-# Create FastAPI application
+
 app = FastAPI(title="ProteinSolver API")
 
-# Allow React frontend to connect
+
+# Allow frontend to connect
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "https://protien-solver-zl5a.vercel.app",
-],
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://protien-solver.vercel.app",
+        "https://protein-solver-2lsa.vercel.app",
+        "https://protien-solver-zl5a.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 
 @app.get("/")
@@ -44,20 +44,23 @@ async def analyze_protein(file: UploadFile = File(...)):
         }
 
     contents = await file.read()
-
     temp_path = None
 
     try:
+
+        # Save uploaded PDB file temporarily
         with tempfile.NamedTemporaryFile(
             delete=False,
             suffix=".pdb"
         ) as temp:
 
-            temp.write(contents)
+           clean_contents = contents.decode("ascii", errors="ignore").encode("ascii")
+        temp.write(clean_contents)
             temp_path = temp.name
 
         # Read PDB structure
         parser = PDBParser(QUIET=True)
+
         structure = parser.get_structure(
             "protein",
             temp_path
@@ -96,7 +99,8 @@ async def analyze_protein(file: UploadFile = File(...)):
                 })
 
         sequence = "".join(
-            residue["aa"] for residue in residues
+            residue["aa"]
+            for residue in residues
         )
 
         # Create graph nodes
@@ -157,5 +161,4 @@ async def analyze_protein(file: UploadFile = File(...)):
     finally:
 
         if temp_path and os.path.exists(temp_path):
-
             os.remove(temp_path)
