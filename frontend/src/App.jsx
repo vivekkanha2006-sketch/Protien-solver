@@ -68,12 +68,10 @@ const response = await fetch(
    } catch (err) {
   console.error("Protein analysis error:", err);
   setError(err.message || "Unknown analysis error");
+} finally {
+    setLoading(false);
 }
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+};
 
   // -----------------------------------------
   // CREATE AMINO ACID COMPOSITION DATA
