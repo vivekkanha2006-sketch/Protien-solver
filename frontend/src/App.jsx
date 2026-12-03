@@ -49,7 +49,7 @@ function App() {
     formData.append("file", file);
 
     try {
-      const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+    const API_BASE_URL = import.meta.env.VITE_API_URL || "https://protien-solver.onrender.com";
 
 const response = await fetch(
   `${API_BASE_URL}/api/analyze`,
@@ -65,9 +65,10 @@ const response = await fetch(
 
       const data = await response.json();
       setResult(data);
-    } catch (err) {
-      setError(
-        "Could not connect to the FastAPI backend. Make sure it is running on port 8000."
+   } catch (err) {
+  console.error("Protein analysis error:", err);
+  setError(err.message || "Unknown analysis error");
+}
       );
     } finally {
       setLoading(false);
