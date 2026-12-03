@@ -21,11 +21,11 @@ app.add_middleware(
         "https://protein-solver-2lsa.vercel.app",
         "https://protien-solver-zl5a.vercel.app",
     ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 @app.get("/")
 def root():
