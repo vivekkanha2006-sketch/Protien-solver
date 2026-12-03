@@ -44,33 +44,38 @@ function App() {
     setLoading(true);
     setError("");
     setResult(null);
+try {
+  const API_BASE_URL =
+    import.meta.env.VITE_API_URL ||
+    "https://protien-solver.onrender.com";
 
+  const response = await fetch(
+    `${API_BASE_URL}/api/analyze`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Analysis failed");
+  }
+
+  const data = await response.json();
+  setResult(data);
+
+} catch (err) {
+  console.error("Protein analysis error:", err);
+  setError(err.message || "Unable to analyze protein");
+
+} finally {
+  setLoading(false);
+}
     const formData = new FormData();
     formData.append("file", file);
 
-    try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/api/analyze",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Analysis failed");
-      }
-
-      const data = await response.json();
-      setResult(data);
-    } catch (err) {
-      setError(
-        "Could not connect to the FastAPI backend. Make sure it is running on port 8000."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    
+};
 
   // -----------------------------------------
   // CREATE AMINO ACID COMPOSITION DATA
